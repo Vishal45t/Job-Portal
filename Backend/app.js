@@ -8,6 +8,7 @@ const userLogin = require('./LoginSchema');
 const session = require('express-session');
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
+const Short = require('./schema3');
 
 // -------------------- MIDDLEWARE ORDER --------------------
 
@@ -26,11 +27,12 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: false,      // false for localhost
+    secure: false,
     httpOnly: true,
-    sameSite: "lax"     // 🔥 ADD THIS
+    sameSite: "lax"   // ✅ CHANGE THIS
   }
 }));
+
 
 
 app.use(passport.initialize());
@@ -161,6 +163,67 @@ app.get("/myApplications", isLoggedIn, async (req, res) => {
     res.status(500).json({ message: "Error fetching applications" });
   }
 });
+
+
+
+
+//---------------Get shortlisted-----------------------
+
+
+app.post("/short", isLoggedIn, async (req, res) => {
+  try {
+    const { _id, name, email, phone, file, linkedin, github, salary, date, company, Role, jobId } = req.body;
+
+    const newUser = new Short({
+      originalId: _id,
+      name,
+      email,
+      phone,
+      file,
+      linkedin,
+      github,
+      salary,
+      date,
+      company,
+      Role,
+      jobId
+    });
+
+    await newUser.save();
+
+    res.status(201).json({
+      message: "Shortlisted successfully!",
+      data: newUser
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error saving shortlist",
+      error: error.message
+    });
+  }
+});
+
+
+app.get("/short", async (req, res) => {
+  try {
+    const shortListed = await Short.find();
+    res.status(200).json(shortListed);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch jobs" });
+  }
+});
+
+
+//-----------------------Rejected Appl-----------------
+
+app.post("/reject", async (req,res) => {
+  const { id } = req.body;
+  const rejectAppl = await user.findByIdAndDelete(id);
+  res.send("Data got to be deleted");
+});
+
+
 
 
 //--------------------- Apply Button ------------------

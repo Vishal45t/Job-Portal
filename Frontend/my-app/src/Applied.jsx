@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 function MyApplications() {
   const [applications, setApplications] = useState([]);
   const [user, setUser] = useState(null);
+  const [shortAppl, setShortAppl] = useState([]);
 
   const fetchApplications = async () => {
     try {
@@ -32,6 +33,29 @@ function MyApplications() {
       });
   }, []);
 
+
+  const fetchShortlisted = async () => {
+    try {
+      const response = await fetch("http://localhost:8080/short", {
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        throw new Error("Unauthorized or error fetching shortlist");
+      }
+
+      const result = await response.json();
+      setShortAppl(result);   // ✅ Directly set (no nested array)
+    } catch (error) {
+      console.error("Error fetching shortlisted applications:", error);
+    }
+  };
+
+
+  useEffect(() => {
+    fetchShortlisted();
+  },[]);
+
   return (
     <div style={{ padding: "20px", maxWidth: "600px", margin: "0 auto" }}>
       <h2>My Applications</h2>
@@ -60,6 +84,8 @@ function MyApplications() {
             <div style={{ textAlign: "right", color: "#888", fontSize: "14px" }}>
               {new Date(app.date).toLocaleDateString()}
             </div>
+            <button>Status</button>
+            {shortAppl.some((ele) => ele.originalId == app._id) ? <p>Shortlisted</p> : <p>Pending</p>}
           </div>
         ))
       )}
